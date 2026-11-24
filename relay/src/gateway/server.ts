@@ -138,6 +138,14 @@ export function createRelayServer(gateway: Gateway, options: { publicUrl: string
       if (req.method === 'GET' && path === '/v1/models') {
         json(res, 200, { object: 'list', data: (await gateway.upstream.models()).map(model => model.public) }); return;
       }
+      if (req.method === 'GET' && path.startsWith('/v1/models/')) {
+        // OpenAI clients look a model up by id (`models.retrieve`); ids contain a slash, sent raw or as %2F.
+        let id = '';
+        try { id = decodeURIComponent(path.slice('/v1/models/'.length)); } catch { /* not a model id */ }
+        const model = (await gateway.upstream.models()).find(m => m.id === id);
+        if (!model) throw new HttpError(404, 'model_not_found', 'No such model; GET /v1/models lists the exact ids');
+        json(res, 200, model.public); return;
+      }
       if (req.method === 'GET' && (path.startsWith('/v1/model/') || path === '/v1/attestation/report' || path.startsWith('/v1/signature/'))) {
         if (req.headers.authorization) await gateway.authenticate(req.headers.authorization);
         else limitIp(req);
@@ -176,7 +184,8 @@ export function createRelayServer(gateway: Gateway, options: { publicUrl: string
       }
       throw new HttpError(404, 'not_found', 'Route not found');
     } catch (error) {
-      reportError(options.report, 'request_error', error);
+      // Method, path and error code only: never the query string, headers or body, which can carry keys or prompts.
+      reportError(options.report, 'request_error', error, { method: req.method, path: (req.url ?? '/').split('?')[0].slice(0, 120) });
       if (res.headersSent) { res.destroy(); return; }
       const failure = error instanceof HttpError ? error : new HttpError(503, 'service_unavailable', 'Relay dependency unavailable');
       if (!req.complete) { res.shouldKeepAlive = false; res.setHeader('connection', 'close'); }

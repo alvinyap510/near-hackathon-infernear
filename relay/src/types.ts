@@ -31,7 +31,7 @@ export function reportError(report: Report, event: string, error: unknown, detai
     : error instanceof InsufficientCredit ? 'insufficient_credit'
     : error instanceof SyntaxError ? 'invalid_json'
     : error instanceof Error ? 'dependency_error' : 'unknown_error';
-  report(event, { ...details, error: classification, ...(error instanceof HttpError ? { status: error.status } : {}) });
+  report(event, { ...details, error: classification, ...(error instanceof HttpError ? { status: error.status, code: error.code } : {}) });
 }
 export class Mutex {
   private tail: Promise<unknown> = Promise.resolve();

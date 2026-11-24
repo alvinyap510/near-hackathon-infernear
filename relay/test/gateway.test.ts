@@ -259,6 +259,21 @@ test('SIWE key routes require a single-use expiring nonce, our domain/URI, chain
   assert.deepEqual(await revoke.json(), { key_epoch: 1, tx_hash: 'fixture-near-transaction' });
 });
 
+test('a model can be looked up by id, raw or encoded; failed requests are logged with method, path and code only', async t => {
+  const h = await harness(); t.after(h.close);
+  for (const path of ['/v1/models/fixture/tee', '/v1/models/fixture%2Ftee']) {
+    const response = await fetch(h.base + path);
+    assert.equal(response.status, 200); assert.equal((await response.json()).id, 'fixture/tee');
+  }
+  for (const path of ['/v1/models/gpt-4o', '/v1/models/%E0%A4%A']) {
+    const response = await fetch(h.base + path);
+    assert.equal(response.status, 404); assert.equal((await response.json()).error.code, 'model_not_found');
+  }
+  await fetch(h.base + '/v1/responses?secret=1', { method: 'POST', headers: { authorization: `Bearer ${h.key}` }, body: '{"input":"private"}' });
+  const logged = h.events.filter(e => e.event === 'request_error').at(-1)!.details;
+  assert.deepEqual(logged, { method: 'POST', path: '/v1/responses', error: 'http_error', status: 404, code: 'not_found' });
+});
+
 test('anonymous read bootstrap is byte-exact and limited; valid keys bypass the IP limit; models cache five minutes', async t => {
   let now = Date.now();
   const h = await harness({ now: () => now }); t.after(h.close);
