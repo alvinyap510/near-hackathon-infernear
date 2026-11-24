@@ -34,21 +34,25 @@ test('standard mode fills in what billing needs: an output limit and usage on st
   assert.equal(await send({ max_tokens: undefined, max_completion_tokens: 7 }), 200);
   assert.equal(await send({ max_tokens: null, stream: true }), 200);
   assert.equal(await send({ stream: true, stream_options: { include_usage: false, other: 1 } }), 200);
+  assert.equal(await send({ max_tokens: 8192 }), 200); // above the cap: served at the cap, not refused
+  assert.equal(await send({ max_tokens: undefined, max_completion_tokens: 16000 }), 200);
   const sent = sentUpstream(h);
   assert.equal(sent[0].max_tokens, 100); // the relay's configured cap
   assert.equal(sent[1].max_tokens, 7); assert.equal('max_completion_tokens' in sent[1], false);
   assert.equal(sent[2].max_tokens, 100); assert.deepEqual(sent[2].stream_options, { include_usage: true });
   assert.deepEqual(sent[3].stream_options, { include_usage: true, other: 1 });
+  assert.equal(sent[4].max_tokens, 100);
+  assert.equal(sent[5].max_tokens, 100); assert.equal('max_completion_tokens' in sent[5], false);
   await settle(h.gateway);
 });
 
-test('standard mode keeps the same refusals: token cap, n, unknown model, no credits, bad key', async t => {
+test('standard mode keeps the same refusals: bad token limit, n, unknown model, no credits, bad key', async t => {
   const h = await harness({ seed: false }); t.after(h.close);
   const plain = { authorization: `Bearer ${h.key}`, 'content-type': 'application/json' };
   const status = (overrides: Record<string, unknown>, headers: Record<string, string> = plain) =>
     fetch(h.base + '/v1/chat/completions', { method: 'POST', headers, body: body(overrides) }).then(async r => { await r.arrayBuffer(); return r.status; });
-  assert.equal(await status({ max_tokens: 101 }), 400);
-  assert.equal(await status({ max_completion_tokens: 101, max_tokens: undefined }), 400);
+  assert.equal(await status({ max_tokens: 0 }), 400);
+  assert.equal(await status({ max_tokens: 1.5 }), 400);
   assert.equal(await status({ n: 2 }), 400);
   assert.equal(await status({ model: 'fixture/external' }), 404);
   assert.equal(await status({}), 402); // this user has no credits

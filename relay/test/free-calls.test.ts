@@ -185,10 +185,16 @@ test('free standard/private calls retain the normal 4096 token cap and validatio
     assert.equal(JSON.parse(forwarded.body.toString()).max_tokens, 4096);
     if (privateMode) assert.deepEqual(forwarded.body, Buffer.from(body));
   }
-  for (const variant of [{ max_tokens: 4097 }, { n: 2 }, { messages: [] }])
+  // Private mode forwards the caller's bytes unchanged, so a limit above the cap is refused there.
+  assert.equal((await chat(h, h.key, requestBody({ max_tokens: 4097 }), true)).status, 400);
+  for (const variant of [{ n: 2 }, { messages: [] }])
     assert.equal((await chat(h, h.key, requestBody(variant))).status, 400);
   assert.equal((await chat(h, h.key, requestBody({ model: 'unknown' }))).status, 404);
-  assert.deepEqual(await status(h), { per_user: 5, used: 2, remaining: 3 });
+  // Standard mode serves a limit above the cap at the cap.
+  assert.equal((await drain(await chat(h, h.key, requestBody({ max_tokens: 4097 })))).status, 200);
+  await quiet(h);
+  assert.equal(JSON.parse(h.requests.filter(r => r.path.startsWith('/v1/chat/completions')).at(-1)!.body.toString()).max_tokens, 4096);
+  assert.deepEqual(await status(h), { per_user: 5, used: 3, remaining: 2 });
 });
 
 test('free calls still occupy all four slots; keys must be valid and current before a hold', async t => {

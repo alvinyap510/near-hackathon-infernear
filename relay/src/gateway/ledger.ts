@@ -118,9 +118,10 @@ export class Gateway {
       invalid('Incomplete E2EE v3 headers. Send the full set (NEAR AI SDK application-proxy mode) or none of them (standard mode). See relay/README.md.');
     if (!encrypted) {
       // Standard mode accepts what ordinary OpenAI clients send, and rewrites only what billing needs:
-      // one explicit output limit, and usage in the final stream chunk.
+      // one explicit output limit, and usage in the final stream chunk. A limit above the cap is served at
+      // the cap: coding tools routinely ask for 8,192 tokens or more, and refusing them broke those clients.
       const limit = body.max_tokens ?? body.max_completion_tokens ?? this.cap;
-      body.max_tokens = limit; delete body.max_completion_tokens;
+      body.max_tokens = Number.isSafeInteger(limit) && limit > this.cap ? this.cap : limit; delete body.max_completion_tokens;
       if (body.stream === true) body.stream_options = { ...(body.stream_options && typeof body.stream_options === 'object' ? body.stream_options : {}), include_usage: true };
     }
     if (!Number.isSafeInteger(body.max_tokens) || body.max_tokens < 1 || body.max_tokens > this.cap ||
@@ -133,7 +134,7 @@ export class Gateway {
           typeof m.content !== 'string' && (!Array.isArray(m.content) || m.content.some((p: any) => p?.type !== 'text')))))
       invalid('Only text chat and encrypted tool definitions/calls are served');
     const model = (await this.upstream.models()).find(m => m.id === body.model);
-    if (!model) throw new HttpError(404, 'model_not_found', 'Model is not a canonical attested TEE text model');
+    if (!model) throw new HttpError(404, 'model_not_found', 'Model is not a canonical attested TEE text model; GET /v1/models lists the exact ids');
     const upstreamBody = encrypted ? raw : Buffer.from(JSON.stringify(body));
     // Upper bound on input tokens. Encrypted content is hex, two body bytes per plaintext byte; a plain
     // body can tokenize to one token per byte (digits, unmergeable bytes), and the model's chat template
