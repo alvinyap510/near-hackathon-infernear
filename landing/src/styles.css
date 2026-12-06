@@ -3524,3 +3524,20 @@ html:not(.deck) .hud-bottom {
     gap: 10px;
   }
 }
+
+/* ---------- Deprecated (end of the NEAR Hackathon) ---------- */
+:root { --banner: 40px; }
+@media (max-width: 720px) { :root { --banner: 44px; } }
+.retired-banner {
+  position: fixed; inset: 0 0 auto; z-index: 70; height: var(--banner);
+  display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px;
+  background: #ffb547; color: #141519; font-size: 13.5px; line-height: 1.3; text-align: center;
+}
+.retired-banner strong { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; padding: 3px 8px; border: 1.5px solid currentColor; border-radius: 4px; flex: none; }
+.retired-banner a { color: inherit; font-weight: 700; flex: none; }
+.retired-banner .rb-short { display: none; }
+@media (max-width: 720px) { .retired-banner a, .retired-banner .rb-long { display: none; } .retired-banner .rb-short { display: inline; } }
+.is-retired .hud-top { top: var(--banner); }
+.is-retired .hud-rail { top: calc(var(--hud) + var(--banner)); }
+.is-retired main, .is-retired .skip { scroll-margin-top: calc(var(--hud) + var(--banner)); }
+.is-retired { padding-top: var(--banner); }
