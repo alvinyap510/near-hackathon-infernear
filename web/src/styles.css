@@ -4660,3 +4660,9 @@ body:has(dialog.wd[open]) {
     flex: 1 1 auto;
   }
 }
+
+/* ---------- Deprecated (end of the NEAR Hackathon) ---------- */
+.retired-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; background: #ffb547; color: #141519; font-size: 13.5px; line-height: 1.35; text-align: center; }
+.retired-banner strong { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; padding: 3px 8px; border: 1.5px solid currentColor; border-radius: 4px; flex: none; }
+fieldset.retired { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.retired button:disabled, fieldset.retired input:disabled, fieldset.retired select:disabled, fieldset.retired textarea:disabled { cursor: not-allowed; opacity: .55; }
