@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=24.22.1"
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "npm run check && node --test test/*.test.ts",
+    "test": "pnpm run check && node --test test/*.test.ts",
     "start": "node --env-file=../.env src/main.ts",
     "demo": "node scripts/demo.ts",
     "spike": "node --env-file=../.env scripts/spike.ts",
