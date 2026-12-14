@@ -1,6 +1,7 @@
 {
   "name": "@infernear/evm",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "dependencies": {
     "@aave-dao/aave-v3-origin": "3.6.0",
     "@bgd-labs/aave-address-book": "4.44.22",
