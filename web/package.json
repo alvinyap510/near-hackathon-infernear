@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22.18.0"
   },
@@ -34,9 +35,9 @@
     "typescript": "7.0.2",
     "vite": "8.3.5"
   },
-  "overrides": {
-    "@meteorwallet/sdk": {
-      "nanoid": "5.1.16"
+  "pnpm": {
+    "overrides": {
+      "@meteorwallet/sdk>nanoid": "5.1.16"
     }
   }
 }
