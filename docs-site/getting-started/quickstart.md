@@ -84,7 +84,7 @@ When your free calls are used up and you have no credits, the API answers `402 i
 Prefer to see it work before connecting anything? From a clone of the repository:
 
 ```sh
-cd relay && npm ci --ignore-scripts && npm run live-check
+cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm run live-check
 ```
 
 The script creates a throwaway key pair, signs in to the live relay, receives an API key and makes one free call. It prints each step and ends with `PASS`. It sends no transaction.

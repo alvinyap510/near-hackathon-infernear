@@ -39,4 +39,4 @@ InferNear was built in two weeks at the NEAR HACKATHON. This page lists what is 
 
 ## Dependencies
 
-* **The console's NEAR wallet libraries have open advisories.** `npm audit` reports high-severity findings in packages pulled in by Meteor Wallet's SDK and the NEAR JS libraries. They are not suppressed and not patched: the only fix npm offers replaces those libraries with breaking versions.
+* **The console's NEAR wallet libraries have open advisories.** `pnpm audit` reports high-severity findings in packages pulled in by Meteor Wallet's SDK and the NEAR JS libraries. They are not suppressed and not patched: the only available fix replaces those libraries with breaking versions.

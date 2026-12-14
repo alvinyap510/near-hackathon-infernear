@@ -10,7 +10,7 @@ Everything InferNear claims can be checked: against the live services, on chain,
 4. **A real model reply.** From a clone of the repository:
 
    ```sh
-   cd relay && npm ci --ignore-scripts && npm run live-check
+   cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm run live-check
    ```
 
    A throwaway key signs in to the live relay, receives an API key and makes one free call. The script prints six `ok` lines and ends with `PASS`. It sends no transaction and uses one of the day's shared free calls.
@@ -21,19 +21,19 @@ Prerequisites: Node 24.22.1 or newer, Foundry (Forge 1.5.1), Rust 1.97.1 with th
 
 ```sh
 # API relay: gateway and keeper
-cd relay && npm ci --ignore-scripts && npm test && npm run demo && cd ..
+cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm run demo && cd ..
 
 # Console
-cd web && npm ci --ignore-scripts && npm test && npm run build && cd ..
+cd web && pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm run build && cd ..
 
 # Base vaults and the credit top-up contract
-cd contracts/evm && npm ci --ignore-scripts && forge build && forge test --offline && cd ../..
+cd contracts/evm && pnpm install --frozen-lockfile --ignore-scripts && forge build && forge test --offline && cd ../..
 
 # NEAR credit ledger and Rhea vault
 cd contracts/near && cargo fetch --locked && cargo test --locked --workspace && cd ../..
 
 # Landing page
-cd landing && npm ci --ignore-scripts && npm run build && cd ..
+cd landing && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build && cd ..
 ```
 
 What each block prints when it passes:
