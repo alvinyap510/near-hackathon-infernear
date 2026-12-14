@@ -10,9 +10,9 @@ The public page for [infernear.dev](https://infernear.dev): one static HTML page
 Node 22.18 or newer. From the repository root:
 
 ```sh
-cd landing && npm ci --ignore-scripts && npm run build
+cd landing && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build
 ```
 
-`npm run build` writes the site to `dist/`. `npm run preview` serves that build locally, and `npm run dev` serves the source with live reload.
+`pnpm run build` writes the site to `dist/`. `pnpm run preview` serves that build locally, and `pnpm run dev` serves the source with live reload.
 
 `public/og.png` is the 1200×630 social preview. It is rendered from `og.svg` with `rsvg-convert -w 1200 -h 630 og.svg -o public/og.png`.

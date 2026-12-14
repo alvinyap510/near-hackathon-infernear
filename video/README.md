@@ -9,8 +9,8 @@ Every frame and every sample is a pure function of time. The picture runs on the
 Node 22.18 or newer. From `video/`:
 
 ```sh
-npm ci --ignore-scripts
-npm run dev
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run dev
 ```
 
 Open `http://127.0.0.1:4180` and press **Play with sound** (the score is synthesised on the first press, which takes a few seconds). Space pauses, the arrow keys skip 2 seconds, Home restarts, and `?t=30` opens at 30 seconds.
@@ -20,10 +20,10 @@ Open `http://127.0.0.1:4180` and press **Play with sound** (the score is synthes
 Needs Google Chrome and `ffmpeg` installed. Playwright drives the installed Chrome with its sandbox on, so it downloads no browser.
 
 ```sh
-npm run render
+pnpm run render
 ```
 
-It writes `out/infernear-film.mp4`: 1920×1080, 60 fps, H.264, with AAC sound normalised to -14 LUFS. `FPS=30 npm run render` halves the render time, `STILLS=12,40 npm run render` saves those two moments as PNGs in `out/stills/`, and `AUDIO_ONLY=1 npm run render` writes only `out/soundtrack.wav`.
+It writes `out/infernear-film.mp4`: 1920×1080, 60 fps, H.264, with AAC sound normalised to -14 LUFS. `FPS=30 pnpm run render` halves the render time, `STILLS=12,40 pnpm run render` saves those two moments as PNGs in `out/stills/`, and `AUDIO_ONLY=1 pnpm run render` writes only `out/soundtrack.wav`.
 
 ## Layout
 

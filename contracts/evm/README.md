@@ -6,11 +6,11 @@ The vaults have no owner, admin, upgrade, pause or principal-sweeping method. Us
 
 ## Verified build and tests
 
-Prerequisites: Node.js/npm and Foundry (verified with Forge 1.5.1). From the monorepo root:
+Prerequisites: Node.js/pnpm and Foundry (verified with Forge 1.5.1). From the monorepo root:
 
 ```sh
 cd contracts/evm
-npm ci --ignore-scripts
+pnpm install --frozen-lockfile --ignore-scripts
 forge build
 forge fmt --check
 env -u FORK_RPC_URL -u RATE_FORK_RPC_URL -u PENDLE_FORK_RPC_URL forge test --offline

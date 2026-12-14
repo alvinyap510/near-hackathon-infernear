@@ -7,12 +7,12 @@ The documentation at `https://docs.infernear.dev`: guides, the API reference and
 Node 22.18 or newer (24.22.1 was used). From `docs-site/`:
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-npm run preview
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+pnpm run preview
 ```
 
-`npm run build` writes the static site to `.vitepress/dist` and fails on a dead internal link. `npm run dev` serves the pages with live reload.
+`pnpm run build` writes the static site to `.vitepress/dist` and fails on a dead internal link. `pnpm run dev` serves the pages with live reload.
 
 ## Layout
 

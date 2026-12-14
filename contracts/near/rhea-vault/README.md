@@ -44,16 +44,16 @@ The treasury/supply resolver burned **2,814,061,300,401 gas** against 86 Tgas. T
 
 The unit model independently tracks mock USDC cash, Rhea supply, Intents deliveries and treasury receipts, and executes callbacks with the gas recorded in their scheduled receipts. It covers every receiver rejection, storage allocation, cap and loss handling, replacement/replay/domain/signature checks, v27/v28 known vectors, partial/full refunds, duplicate callbacks, failed views/withdrawal/supply/sends, zero exits, decimal conversion, concurrency with incoming deposits, cash conservation and scaled yield conservation. Generated wallet identities are public synthetic fixtures; never fund them.
 
-To regenerate committed vectors using the deployment tools' pinned viem dependency, these commands were verified from `contracts/near`:
+To regenerate committed vectors using the deployment tools' pinned viem dependency, run these commands from `contracts/near`:
 
 ```sh
 cd scripts
-npm ci --offline --ignore-scripts
+pnpm install --frozen-lockfile --offline --ignore-scripts
 node ../rhea-vault/scripts/generate-vectors.cjs .
 node --check deploy-rhea.mjs
 ```
 
-A fresh clone needs an initial online `npm ci` to populate its package cache. No browser is used.
+A fresh clone needs an initial online `pnpm install` to populate its package store. No browser is used.
 
 ## Interface and accounting
 

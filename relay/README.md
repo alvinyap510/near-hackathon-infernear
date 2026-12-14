@@ -6,26 +6,26 @@ One TypeScript/Node process. The gateway authenticates API clients, reserves cre
 
 ## Install and verify
 
-Requires Node **24.22.1+** and npm. From the repository root:
+Requires Node **24.22.1+** and pnpm. From the repository root:
 
 ```sh
 cd relay
-npm ci --ignore-scripts
-npm test
-npm run demo
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
+pnpm run demo
 ```
 
-`npm test` type-checks the service, tests and probe, then runs Node's test runner. Tests use only loopback servers and fakes; no `.env`, credentials or external network are needed. After the dependency cache has been populated, `npm ci --offline --ignore-scripts` also works. No install script or browser download is needed.
+`pnpm test` type-checks the service, tests and probe, then runs Node's test runner. Tests use only loopback servers and fakes; no `.env`, credentials or external network are needed. After the dependency cache has been populated, `pnpm install --frozen-lockfile --offline --ignore-scripts` also works. No install script or browser download is needed.
 
-`npm run live-check` is the one command here that uses the network: it makes a throwaway key, signs in to the public relay (`INFERNEAR_API_URL`, default `https://api.infernear.dev`), receives an API key and makes one free trial call, printing each step and `PASS` at the end. It sends no transaction, needs no `.env`, and uses one of the day's shared free calls.
+`pnpm run live-check` is the one command here that uses the network: it makes a throwaway key, signs in to the public relay (`INFERNEAR_API_URL`, default `https://api.infernear.dev`), receives an API key and makes one free trial call, printing each step and `PASS` at the end. It sends no transaction, needs no `.env`, and uses one of the day's shared free calls.
 
-`npm run demo` is a fixture-only smoke flow: a passive holder receives 1,000 micro-USD from a fake finalized vault snapshot, spends 13 through the HTTP API, and has 987 remaining. The quote below the bridge minimum is explicitly labelled as a fixture. No principal or real assets are involved.
+`pnpm run demo` is a fixture-only smoke flow: a passive holder receives 1,000 micro-USD from a fake finalized vault snapshot, spends 13 through the HTTP API, and has 987 remaining. The quote below the bridge minimum is explicitly labelled as a fixture. No principal or real assets are involved.
 
 ## Service configuration
 
 Fill the relay sections of the repository's `.env.example` in a local `.env`. All RPC URLs, chain IDs, accounts, keys, vault addresses and 1Click asset IDs come from configuration. `RELAY_PUBLIC_URL` is the API's public address. `RELAY_WEB_ORIGIN` is the dashboard's origin: it is the CORS origin, and wallet sign-in messages must name it as their SIWE domain and URI, because that is the page the wallet signs on. `RELAY_MAX_TOKENS` sets the output cap. `RELAY_UPSTREAM_TIMEOUT_MS` sets a total upstream deadline (example: 120,000 ms), including response-body streaming. `NEAR_AI_BASE_URL` must include `/v1`. `VAULT_START_BLOCK` must include the earliest vault deployment so holder discovery includes every `Transfer`.
 
-With the live dependencies configured, `npm start` loads `../.env`. The mainnet deployment runs the same entry point in the container described in [deploy/README.md](../deploy/README.md). It waits 30 seconds before listening. Every second it re-reads whether each pending debit has landed (a free view) and resends an unconfirmed one only after a doubling delay (2 s, 4 s, up to 10 minutes). After twelve unconfirmed sends (about an hour) it stops, releases the amount it was holding against the user's credit, and reports the charge as an operator loss. The keeper reads every minute and sends a transaction only when there is work (see below). The gateway's NEAR key should permit only `debit` and `bump_key_epoch`; the keeper's should permit only `post_credits`, both restricted to the connector. Credit-funded chats are refused with `503 ledger_storage_low` while the connector's free balance cannot cover about ten more debits. `NEAR_RELAY_ACCOUNT` / `NEAR_RELAY_PRIVATE_KEY` is a funded gas-only signer for the Rhea vault and Intents verifier; it needs a full-access key because a NEAR function-call key is restricted to one receiver. Never give the relay a key on a vault account. Calls sharing an account serialize signing to avoid nonce races. Pre-fund the connector for storage. Never publish private keys or `.env`.
+With the live dependencies configured, `pnpm start` loads `../.env`. The mainnet deployment runs the same entry point in the container described in [deploy/README.md](../deploy/README.md). It waits 30 seconds before listening. Every second it re-reads whether each pending debit has landed (a free view) and resends an unconfirmed one only after a doubling delay (2 s, 4 s, up to 10 minutes). After twelve unconfirmed sends (about an hour) it stops, releases the amount it was holding against the user's credit, and reports the charge as an operator loss. The keeper reads every minute and sends a transaction only when there is work (see below). The gateway's NEAR key should permit only `debit` and `bump_key_epoch`; the keeper's should permit only `post_credits`, both restricted to the connector. Credit-funded chats are refused with `503 ledger_storage_low` while the connector's free balance cannot cover about ten more debits. `NEAR_RELAY_ACCOUNT` / `NEAR_RELAY_PRIVATE_KEY` is a funded gas-only signer for the Rhea vault and Intents verifier; it needs a full-access key because a NEAR function-call key is restricted to one receiver. Never give the relay a key on a vault account. Calls sharing an account serialize signing to avoid nonce races. Pre-fund the connector for storage. Never publish private keys or `.env`.
 
 Public routes, wallet proofs and receipt fields follow [the shared interfaces](../docs/interfaces.md). The API key's `exp` and route `expires_at` are Unix seconds. Key routes support EOA EIP-4361 signatures; contract-wallet signature verification is not implemented.
 
@@ -110,7 +110,7 @@ bash scripts/setup-spike.sh /tmp/infernear-spike-sdk
 Set `SPIKE_SDK_DIR` to that directory and fill `NEAR_AI_BASE_URL`, `NEAR_AI_API_KEY`, `BASE_CHAIN_ID`, `SPIKE_MODEL` (a canonical TEE model), `SPIKE_PROMPT` (a public test sentence), `SPIKE_MAX_TOKENS` and `SPIKE_USER_ID` (a synthetic CAIP-10 user) in `../.env`. Then:
 
 ```sh
-npm run spike
+pnpm run spike
 ```
 
 **Result (2026-11-12, model `z-ai/glm-5.3-flash`):** the probe completed in both JS and Python, for JSON and streaming calls: v3 encryption through this relay, `provider_tee` response signatures, a debit for every completion, and all five relay charges equal to NEAR's own billed cost after the documented rounding up to whole micro-USD (for example 17,680 nano-USD billed, 18 micro-USD debited). Both reply-key tampering requests were rejected, and an attacker key could not decrypt the reply. Reproducing it needs your own NEAR AI key; our run's five inferences cost $0.00008928 in total, and the cost depends on the configured model, prompt and token limit. The SDK pin is `a0bf5fdfde5c9179d50f7459bc36db6db326332e`; both languages install from that checkout (Python 3.12 or newer).

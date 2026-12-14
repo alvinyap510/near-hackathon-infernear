@@ -7,13 +7,13 @@ React/TypeScript console: public **Vaults**, **Account**, **API keys**, **Try th
 Node 24.22.1 was used. From `web/`:
 
 ```sh
-npm ci --ignore-scripts
-npx tsc --noEmit -p .
-npm test
-npm run build
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec tsc --noEmit -p .
+pnpm test
+pnpm run build
 ```
 
-Tests use offline providers and HTTP fixtures. They never broadcast a transaction or make a paid inference. The build emits `dist/`; `npm run dev` serves locally. No install script or browser download is needed.
+Tests use offline providers and HTTP fixtures. They never broadcast a transaction or make a paid inference. The build emits `dist/`; `pnpm run dev` serves locally. No install script or browser download is needed.
 
 ## Configuration
 

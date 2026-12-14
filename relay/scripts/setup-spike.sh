@@ -14,4 +14,4 @@ npm --prefix "$sdk_dir/js" run build
 python3 -c 'import sys; assert sys.version_info >= (3, 12), "Python 3.12+ required"'
 python3 -m venv "$sdk_dir/venv"
 "$sdk_dir/venv/bin/python" -m pip install "$sdk_dir/py"
-printf 'SDK ready. Set SPIKE_SDK_DIR=%s and run npm run spike after configuring the API key and model.\n' "$sdk_dir"
+printf 'SDK ready. Set SPIKE_SDK_DIR=%s and run pnpm run spike after configuring the API key and model.\n' "$sdk_dir"

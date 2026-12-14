@@ -22,9 +22,9 @@ Each row is a claim this README makes and the quickest way to check it.
 | Claim | Check | You should see |
 |---|---|---|
 | The endpoint serves NEAR AI Cloud's private TEE models in OpenAI format | `curl -s https://api.infernear.dev/v1/models` | 7 models, each with a per-token input and output price |
-| A real model reply, with no wallet and no funds | `cd relay && npm ci --ignore-scripts && npm run live-check` | six `ok` lines, then `PASS` |
+| A real model reply, with no wallet and no funds | `cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm run live-check` | six `ok` lines, then `PASS` |
 | Private mode encrypts the prompt to an attested TEE and checks the reply's signature | [Console](https://app.infernear.dev) → API keys → create a key → Try the API → **Private** → Run | after 20 to 30 seconds, the reply with a **Verified** panel: TEE hardware, fresh nonce, model key, reply signature |
-| Users keep their principal; only yield becomes credits | `cd contracts/evm && npm ci --ignore-scripts && forge build && forge test --offline`, and [Fund-safety rules](#fund-safety-rules) | `85 tests passed, 0 failed, 3 skipped`, including invariant fuzzing |
+| Users keep their principal; only yield becomes credits | `cd contracts/evm && pnpm install --frozen-lockfile --ignore-scripts && forge build && forge test --offline`, and [Fund-safety rules](#fund-safety-rules) | `85 tests passed, 0 failed, 3 skipped`, including invariant fuzzing |
 | The contracts are deployed on mainnet, and are this repository's code | [Live deployment](#live-deployment) and [the code-hash check](#the-deployed-code-is-this-repositorys-code) | explorer links; the NEAR code hashes equal the built ones, and the Base bytecode equals the build apart from constructor values |
 | NEAR Intents carries USDC between a user's chain and NEAR | [the dry-run quote](#near-intents-the-rail-between-a-users-chain-and-near) | a real 1Click quote, with no funds sent |
 | Everything builds and passes from a clean clone | [Verify it yourself](#verify-it-yourself) | relay 98 tests, console 104, Base contracts 85, NEAR contracts 58; the landing page and docs build |
@@ -54,7 +54,7 @@ Settlement is on NEAR throughout: credits are posted to the ledger by a keeper, 
 1. `curl -s https://api.infernear.dev/v1/models` → a list of 7 NEAR AI TEE models, each with `inputCostPerToken` and `outputCostPerToken`.
 2. Open `https://app.infernear.dev` → the Vaults tab shows the four vaults, read from Base and NEAR: the amount deposited for the three Base vaults, and the current supply rate for the Aave and Rhea vaults (the cbETH and Pendle vaults have no single on-chain rate to show).
 3. Open the explorer links under [Live deployment](#live-deployment) → the contracts.
-4. A real model reply, with no wallet of your own: `cd relay && npm ci --ignore-scripts && npm run live-check` → a throwaway key signs in to the live relay, receives an API key and makes one free call. It prints six `ok` lines (7 models, the key, `5 of 5` free calls, the model's reply `"ok"`, `billing: free` with an inference ID, `4` left) and ends with `PASS`. It sends no transaction and uses one of the day's 300 shared free calls.
+4. A real model reply, with no wallet of your own: `cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm run live-check` → a throwaway key signs in to the live relay, receives an API key and makes one free call. It prints six `ok` lines (7 models, the key, `5 of 5` free calls, the model's reply `"ok"`, `billing: free` with an inference ID, `4` left) and ends with `PASS`. It sends no transaction and uses one of the day's 300 shared free calls.
 
 **With a wallet and no funds.** Each wallet gets 5 free trial calls, paid by InferNear (300 a day across all wallets).
 
@@ -230,26 +230,26 @@ A fourth shape, staking with claimable rewards, is built and tested (`StakingRew
 
 ## Verify it yourself
 
-Prerequisites: Node 24.22.1+, Foundry (Forge 1.5.1), rustup Rust 1.97.1 with the `wasm32-unknown-unknown` target, a C/C++ toolchain and CMake. Each step needs network access once to install dependencies.
+Prerequisites: Node 24.22.1+ with pnpm 10.34.9 (`corepack enable` provides it), Foundry (Forge 1.5.1), rustup Rust 1.97.1 with the `wasm32-unknown-unknown` target, a C/C++ toolchain and CMake. Each step needs network access once to install dependencies.
 
 ```sh
 # API relay: gateway + keeper (98 tests, then an end-to-end demo on fixtures)
-cd relay && npm ci --ignore-scripts && npm test && npm run demo && cd ..
+cd relay && pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm run demo && cd ..
 
-# Dashboard (104 tests, production build); `npm run dev` serves it on mock data unless the live `VITE_*` settings are filled in
-cd web && npm ci --ignore-scripts && npm test && npm run build && cd ..
+# Dashboard (104 tests, production build); `pnpm run dev` serves it on mock data unless the live `VITE_*` settings are filled in
+cd web && pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm run build && cd ..
 
 # Base vaults and the credit top-up contract (85 offline tests, including invariant fuzzing)
-cd contracts/evm && npm ci --ignore-scripts && forge build && forge test --offline && cd ../..
+cd contracts/evm && pnpm install --frozen-lockfile --ignore-scripts && forge build && forge test --offline && cd ../..
 
 # NEAR credit ledger and Rhea vault (58 tests)
 cd contracts/near && cargo fetch --locked && cargo test --locked --workspace && cd ../..
 
 # Landing page (static production build)
-cd landing && npm ci --ignore-scripts && npm run build && cd ..
+cd landing && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build && cd ..
 
 # Documentation site (static production build; fails on a dead internal link)
-cd docs-site && npm ci --ignore-scripts && npm run build && cd ..
+cd docs-site && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build && cd ..
 ```
 
 What each block prints when it passes:
@@ -298,7 +298,7 @@ The three Base vaults and the credit ledger have no owner, admin, pause or upgra
 - **Live inference was verified once, by probe.** On 2026-11-12 `npm run spike` in `relay` sent encrypted JS and Python requests, plain and streaming, through the relay to a NEAR AI TEE model; TEE signatures verified and every charge matched NEAR's bill after rounding up to whole micro-USD ([details](relay/README.md#live-sdk-probe--passed-on-2026-11-12)). It needs your own NEAR AI key to reproduce. On 14 Nov 2026 the private-mode samples the console and the docs show (JavaScript with `@nearai/inference-sdk@0.3.0` from npm, Python with the SDK at the pinned commit) were also run against the live relay on a throwaway wallet's free trial call; each returned an encrypted reply with a verified `provider_tee` signature.
 - **The model build check is off.** The SDK still verifies the model's TEE hardware attestation and signatures, but NEAR's check that the model runs NEAR's published proxy build currently rejects NEAR's own deploys, so we leave it out until NEAR fixes it. The gateway build check stays on.
 - **The Rhea vault was redeployed with a fix on 13 Nov 2026.** Its first cycles on mainnet failed because the contract gave Rhea's asset view too little gas; a second defect (idle cash not supplied in a cycle that also pays yield) was fixed with it. The code was replaced on the same account with the stored state unchanged ([transaction](https://nearblocks.io/txns/DW2hx4izJCcMMgJ8C9h2cXaaNo2JcZAADMsnTJBu4D79)), and the next cycle supplied the vault's 1 USDC cushion to Rhea Lend ([transaction](https://nearblocks.io/txns/5K8tsb9HZNFQJDbbSj2arXd2xHjyrtxzGaK4QPTsC7oW)). It holds no user deposit yet.
-- **Free trial calls work on the live relay; a credit-paid call has not been made.** `npm run live-check` in `relay/` reproduces it with a throwaway wallet: sign-in, a key, and a standard-mode call that returns a real reply billed as a free trial. On 13 Nov 2026 the same flow was also run with a handle and a second linked wallet. The real-wallet run through the console is still to come.
+- **Free trial calls work on the live relay; a credit-paid call has not been made.** `pnpm run live-check` in `relay/` reproduces it with a throwaway wallet: sign-in, a key, and a standard-mode call that returns a real reply billed as a free trial. On 13 Nov 2026 the same flow was also run with a handle and a second linked wallet. The real-wallet run through the console is still to come.
 - **No vault deposit and no paid API call has happened on mainnet yet.** The contracts, relay and console are live, wallet sign-in and API-key issue were checked against the live relay, and one credit purchase has been made (below); a call paid from credits is still to come. The console's deposit, withdrawal and Meteor sign-in flows have so far run only in automated tests, not with a real wallet.
 - **Standard mode and NEAR-wallet sign-in went live on 13 Nov 2026 and are only partly exercised.** Against the live relay, a throwaway EVM wallet signed in, received a key, and its plain OpenAI-format call was accepted up to the credit check (`402 insufficient_credit`, as expected with no credits). A paid standard call and a sign-in with a real NEAR wallet have not been done yet.
 - **Standard mode is not private from the relay.** The relay can read the prompt and reply in transit; it stores neither. Use private mode when that matters.
@@ -309,7 +309,7 @@ The three Base vaults and the credit ledger have no owner, admin, pause or upgra
 - **PT-deJAAA expires on 26 Nov 2026.** After that the Pendle vault's PT stops appreciating.
 - **The relay is trusted for prices and attribution.** It cannot spend principal, but it decides how yield is priced and who earned it; both are publicly recomputable from chain data.
 - **Encryption hides content, not metadata.** A relay can still observe request size, timing and token counts.
-- **The console's NEAR wallet dependency has open advisories.** `npm audit` in `web/` reports high-severity findings in packages pulled in by Meteor Wallet's SDK and the NEAR JS libraries (`decode-uri-component`, `elliptic`). They are transitive, are not suppressed, and are not patched here: the only fix npm offers replaces those libraries with breaking versions.
+- **The console's NEAR wallet dependency has open advisories.** `pnpm audit` in `web/` reports high-severity findings in packages pulled in by Meteor Wallet's SDK and the NEAR JS libraries (`decode-uri-component`, `elliptic`). They are transitive, are not suppressed, and are not patched here: the only available fix replaces those libraries with breaking versions.
 
 ## Third-party libraries and services
 
